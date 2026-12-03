@@ -81,6 +81,13 @@ def parse_header(filing_str: str) -> dict:
     try:
         header_xml = soup.find("headerData")
         header_dict = xmltodict.parse(str(header_xml))["headerData"]
+        if (
+            isinstance(header_dict, dict)
+            and not header_dict.get("submissionType")
+            and not header_dict.get("#text")
+            and soup.find("type") is not None
+        ):
+            raise KeyError("namespaced headerData without submission type")
     except KeyError:
         header_xml = soup.find("type")
         header_dict = xmltodict.parse(str(header_xml)).get("type")
